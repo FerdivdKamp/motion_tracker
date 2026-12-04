@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Software | Motion tracker</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0b1417;--panel:#142225;--border:#2c4140;--ink:#ecf4ed;--muted:#aabdb5;--green:#a6e4a0;--amber:#f2c879}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,sans-serif}a{color:var(--green)}.shell{max-width:1050px;margin:auto;padding:30px 28px 60px}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;border-bottom:1px solid var(--border);padding-bottom:20px}.brand{font-weight:750;letter-spacing:.13em;font-size:14px}.eyebrow{font-size:13px;font-weight:800;letter-spacing:.18em;color:var(--green);text-transform:uppercase;margin-top:45px}h1{font-size:clamp(2rem,4vw,3.8rem);line-height:1.04;letter-spacing:-.04em;margin:12px 0}h2{font-size:1.6rem;line-height:1.2;margin:0 0 15px}h3{margin:22px 0 8px}p{margin:10px 0}.lead,.muted{color:var(--muted)}nav{display:flex;gap:10px;flex-wrap:wrap;margin:28px 0}nav a{padding:9px 14px;border:1px solid #577063;border-radius:8px;text-decoration:none}.card{background:var(--panel);border:1px solid var(--border);border-radius:15px;padding:28px;margin:18px 0;scroll-margin-top:20px}.notice{border-left:4px solid var(--amber);background:#342e20;padding:16px 18px;border-radius:4px 9px 9px 4px;margin:20px 0}.flow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:20px 0}.flow span{padding:9px 12px;border:1px solid #577063;border-radius:8px}.flow b{color:var(--green)}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:10px;border-bottom:1px solid var(--border);vertical-align:top}code{color:#d5f3c8;overflow-wrap:anywhere}li{margin:8px 0}.footer{color:var(--muted);margin-top:30px}@media(max-width:600px){.shell{padding:20px 16px 45px}.card{padding:20px}.top{align-items:flex-start;flex-direction:column}table{font-size:14px}}
+  </style>
+</head>
+<body><div class="shell">
+  <header class="top"><div class="brand">MOTION TRACKER / SOFTWARE</div><a href="../hardware/index.html">Terug naar de bouwgids</a></header>
+  <div class="eyebrow">Fase 02</div><h1>De software uitgelegd.</h1>
+  <p class="lead">Van radarbericht tot stip op het scherm. Hieronder vind je de werking, voorbereiding, instellingen en tests op één plek.</p>
+  <div class="notice"><strong>Huidige status:</strong> MicroPython en de demobestanden staan op de LilyGO. De schermdemo draait voor een eerste zichtbare test; de echte radarverbinding is met deze software nog niet getest.</div>
+  <nav aria-label="Softwareonderwerpen"><a href="#werking">Hoe werkt het?</a><a href="#installatie">Installatie</a><a href="#instellingen">Instellingen</a><a href="#testen">Testen</a></nav>
+  <section class="card" id="werking">
+    <h2>Hoe werkt het?</h2>
+    <p>De radar meet waar doelen zich bevinden. De LilyGO ontvangt de gegevens, rekent uit waar de stippen horen en tekent ze. De blauwe boog is een animatie; die doet zelf geen metingen. De witte stippen tonen gemeten doelen. <code>PWR --</code> reserveert ruimte voor een latere batterijmeting.</p>
+    <div class="flow" aria-label="De radar stuurt gegevens naar de LilyGO en daarna naar het scherm"><span>Radar</span><b>→</b><span>LilyGO verwerkt gegevens</span><b>→</b><span>Scherm met stippen</span></div>
+    <ol><li>De radar stuurt berichten over de TX- en RX-draden. Dit heet <strong>UART</strong>.</li><li>De <strong>parser</strong> controleert en leest de berichten. Hij kan ook berichten verwerken die in stukjes binnenkomen.</li><li>De <strong>tracker</strong> maakt de stippen rustiger en laat verdwenen doelen kort vervagen.</li><li>De schermcode past het radarvlak en de statusbalk aan in het geheugen. Daarna stuurt de driver de volledige afbeelding naar het scherm.</li></ol>
+    <p>In demomodus vervangt een simulator de radar en staat <strong>DEMO</strong> op het scherm. De demo staat standaard uit. Zonder radarberichten geeft het scherm <strong>WAIT / NO DATA</strong>; bij een geldig bericht zonder doelen verschijnt <strong>NO TARGETS</strong>.</p>
+    <h3>Waar staat de code?</h3><table><thead><tr><th>Bestand of map</th><th>Waarvoor?</th></tr></thead><tbody><tr><td><code>src/main.py</code></td><td>Start de onderdelen en herhaalt het lezen en tekenen.</td></tr><tr><td><code>src/config.py</code></td><td>Instellingen, zoals demomodus, bereik en pinnen.</td></tr><tr><td><code>src/radar/</code></td><td>Radarberichten en simulator.</td></tr><tr><td><code>src/app/tracker.py</code></td><td>Houdt doelen tijdelijk bij en berekent schermposities.</td></tr><tr><td><code>src/display/renderer.py</code></td><td>Tekent het scherm met de s3lcd-driver.</td></tr><tr><td><code>tests/</code></td><td>Automatische controles op een gewone computer.</td></tr></tbody></table>
+    <p class="muted">De radar kan de volgorde van doelen veranderen, waardoor stippen kunnen verspringen. De berichtcontrole herkent niet alle mogelijke beschadigingen. Het aanraakscherm wordt nog niet gebruikt.</p>
+  </section>
+  <section class="card" id="installatie">
+    <h2>Installatie voorbereiden</h2>
+    <p>MicroPython is de Python-omgeving die op de LilyGO draait. Voor dit project is aangepaste firmware met de <strong>s3lcd-schermdriver</strong> nodig. De codebestanden worden daarna op het bord gezet; <code>main.py</code> start bij het inschakelen.</p>
+    <div class="notice"><strong>Voor het flashen:</strong> de firmware kan bestaande inhoud vervangen. Maak eerst een backup. De firmware, schermconfiguratie en exacte aanroep zijn nog niet op dit bord gecontroleerd.</div>
+    <p>De gekozen firmware is variant <a href="https://github.com/russhughes/s3lcd/tree/f254daf512a6ae7c36d3361540a2b90ad36a078b/firmware/GENERIC_S3_OCT_16M">GENERIC_S3_OCT_16M</a>. De firmware en T-HMI-configuratie zijn op het bord gezet; het bord meldt MicroPython v1.22.2-dirty en de driver en fontmodule zijn geladen. De zichtbare werking wordt nu getest.</p>
+    <p>In de volgende fase begeleiden we het kiezen van de USB-poort, het installeren en de eerste hardwaretest. De <a href="installation.md">technische installatiebeschrijving</a> bevat de huidige voorbereiding.</p>
+  </section>
+  <section class="card" id="instellingen">
+    <h2>Instellingen</h2>
+    <p>De instellingen staan in <code>src/config.py</code>. Je wijzigt dit bestand vóór het kopiëren naar de LilyGO.</p>
+    <table><thead><tr><th>Instelling</th><th>Betekenis</th></tr></thead><tbody><tr><td><code>DEMO = False</code></td><td>Gebruikt de echte radar. Zet op <code>True</code> om zonder radar te testen.</td></tr><tr><td><code>UART_RX = 18</code></td><td>Ontvangt gegevens van radar TX.</td></tr><tr><td><code>UART_TX = 17</code></td><td>Verbinding naar radar RX.</td></tr><tr><td><code>RANGE_MM = 6000</code></td><td>Weergaveschaal van 6 meter; dit verandert de sensor zelf niet.</td></tr><tr><td><code>DEBUG = False</code></td><td>Zet op <code>True</code> voor extra meldingen via de USB-console.</td></tr></tbody></table>
+    <p>De radarverbinding gebruikt 256000 baud en 8N1. Bereik en debugmodus zijn nu via het bestand instelbaar, niet via touch.</p>
+  </section>
+  <section class="card" id="testen">
+    <h2>Wat is getest?</h2>
+    <p>De tests op de computer controleren onder meer het officiële radarvoorbeeld, berichten die in stukken binnenkomen, beschadigde berichten, nul tot drie doelen en de positie op het scherm.</p>
+    <p>Je kunt ze zelf draaien met <code>python -m unittest discover -s tests -v</code>.</p>
+    <h3>Op de LilyGO nog te controleren</h3>
+    <ul><li>Of firmware, schermconfiguratie, font en schermoriëntatie samenwerken.</li><li>Of de animatie snel genoeg is en voldoende geheugen overlaat.</li><li>Of de radar op 256000 baud berichten levert en na uitval weer herstelt.</li><li>Of DEMO, WAIT, NO DATA en NO TARGETS in de juiste situaties verschijnen.</li><li>Of posities en afstanden bij echte beweging kloppen.</li></ul>
+    <p>Deze software verstuurt nog geen commando's naar de radar. De verbinding van LilyGO TX naar radar RX moet daarom apart getest worden. Meer details staan in <a href="testing.md">testing.md</a>.</p>
+  </section>
+  <p class="footer"><a href="../hardware/index.html">Terug naar hardware en aansluitschema</a> · <a href="architecture.md">Architectuur als Markdown</a></p>
+</div></body></html>
