@@ -1,0 +1,9 @@
+# Bouwinstructies
+
+1. Koppel beide USB-bronnen los. Laat accu, houder en boost los. Bekijk het [fotografisch aansluitschema](aansluitdiagram.svg) en [pinout](pinout.md).
+2. Bekijk [de foto van de voeding op het breadboard](../../data/pictures/20261204_195207.jpg). De 5V-zijde zit links bij de gele bus; de pinnen zijn op de foto afgedekt, dus de daadwerkelijke railverbinding moet worden doorgemeten. Controleer of de voeding KS0534 is en of de pinnen op de onderzijde in de breadboardrails passen. De 5V-zijde zit op de foto bij de gele DC-bus. Meet spanningsloos welke rail met 5V en welke met GND verbonden is. Controleer de continu?teit van de gehele rail; sommige rails zijn onderbroken. Ga niet op de rode en blauwe strepen alleen af.
+3. Sluit alleen USB-C van de voeding aan. Meet DC-spanning tussen ge?dentificeerde GND en 5V-rail: circa 5 V met rode pen op 5V. Trek de USB-kabel weer los. Bij afwijking stoppen.
+4. Op de foto van de radar is de witte connector rechts: van boven GND, TX, RX, 5V. Steek de passende kabel erin en meet van elk zichtbaar contact naar het overeenkomstige female uiteinde; label de uiteinden. Met voeding los: verbind 5V met de 5V-rail en GND met de GND-rail via male-male jumpers. Laat TX en RX los.
+5. Controleer op kortsluiting, schakel de voeding in en meet opnieuw circa 5 V direct bij de radar. Schakel uit en trek de kabel los. Test de T-HMI apart aan pc-USB.
+6. De fabrikant specificeert 3,3 V TTL voor UART; zie [pinout](pinout.md). Met beide USB-kabels los: steek de Grove-adapter in de middelste poort van de T-HMI. Meet de draad bij elk contact door en label IO18, IO17, VDD3 en GND; isoleer de VDD3-ader. Verbind Grove GND met de GND-rail.
+7. Na controle van de kabeladers: verbind radar TX met IO18 en radar RX met IO17 via aparte breadboardrijen. Controleer alle verbindingen en volg [verification](verification.md). De tekenlijnen duiden de functie aan; het zijn geen voorspellingen van kabelkleur.
