@@ -6,4 +6,6 @@ De code en tests staan in `src/` en `tests/`. Begin bij [installatie](docs/softw
 
 Pc-tests: `python -m unittest discover -s tests -v`.
 
+Een passieve piëzo aansluiten en testen: [buzzer op het breadboard](docs/hardware/buzzer.md).
+
 Ideeën voor later staan in [TODO.md](TODO.md).

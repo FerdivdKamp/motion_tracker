@@ -43,12 +43,21 @@ class Renderer:
             radians = math.radians(angle)
             d.line(CX, CY, int(CX + RADIUS * math.sin(radians)),
                    int(CY - RADIUS * math.cos(radians)), GRID)
+        previous_sweep = self.sweep
         self.sweep = (self.sweep + SWEEP_STEP) % RADIUS
+        active_slots = {target['slot'] for target in active}
+        hits = []
         self.arc(max(1, self.sweep - 2), SWEEP_GLOW)
         self.arc(max(1, self.sweep), SWEEP)
         for target, age in tracks:
             pos = project(target['x'], target['y'], self.max_range, RADIUS, CX, CY, self.fov)
             if pos:
+                distance = math.sqrt(target['x']**2 + target['y']**2)
+                target_radius = distance * RADIUS / self.max_range
+                crossed = (previous_sweep < target_radius <= self.sweep if self.sweep > previous_sweep
+                           else target_radius > previous_sweep or target_radius <= self.sweep)
+                if target['slot'] in active_slots and crossed:
+                    hits.append(distance)
                 color = WHITE if age < FADE_MID_MS else BRIGHT if age < FADE_DIM_MS else DIM
                 d.fill_rect(pos[0] - 3, pos[1] - 3, 7, 7, GRID)
                 d.fill_rect(pos[0] - 2, pos[1] - 2, 5, 5, color)
@@ -63,3 +72,4 @@ class Renderer:
             self.text('NO TARGETS' if status == 'LIVE' or demo else 'NO DATA', 200, 221, BRIGHT)
         # s3lcd draws to an in-memory framebuffer; transfer it to the panel.
         d.show()
+        return hits

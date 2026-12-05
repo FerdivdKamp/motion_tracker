@@ -6,6 +6,7 @@ from radar.parser import Parser, decode_frame, HEADER, FOOTER
 from radar.ld2450 import Radar
 from radar.simulator import Simulator
 from app.tracker import Tracker, project
+from app.buzzer import Buzzer, frequency_for_distance
 from display.renderer import Renderer, WHITE, GRID, SWEEP
 
 # Hi-Link V1.00 section 6 example, remaining two slots are empty.
@@ -74,6 +75,19 @@ class TrackerTests(unittest.TestCase):
 
 
 class DisplayTests(unittest.TestCase):
+    def test_sweep_hits_and_wrap(self):
+        class FakeDisplay:
+            def __getattr__(self, name): return lambda *args: None
+        renderer = Renderer(FakeDisplay(), object(), 6000, 60)
+        target = {'slot': 0, 'x': 0, 'y': 2000}
+        renderer.sweep = 48
+        self.assertEqual(renderer.draw([(target, 0)], [target], 'LIVE', False), [2000])
+        renderer.sweep = 48
+        self.assertEqual(renderer.draw([(target, 0)], [], 'WAIT', False), [])
+        renderer.sweep = 156
+        near = {'slot': 1, 'x': 0, 'y': 100}
+        self.assertEqual(renderer.draw([(near, 0)], [near], 'LIVE', False), [100])
+
     def test_live_and_demo_render(self):
         class FakeDisplay:
             def __init__(self): self.calls = []
@@ -90,6 +104,24 @@ class DisplayTests(unittest.TestCase):
         screen.calls.clear()
         renderer.draw([], [], 'WAIT', True)
         self.assertTrue(any(name == 'text' and 'DEMO' in args for name, args in screen.calls))
+
+
+class BuzzerTests(unittest.TestCase):
+    def test_pitch_and_nonblocking_stop(self):
+        class FakePWM:
+            def __init__(self): self.calls = []
+            def duty_u16(self, value): self.calls.append(('duty', value))
+            def freq(self, value): self.calls.append(('freq', value))
+        pwm = FakePWM()
+        buzzer = Buzzer(pwm, lambda a, b: a-b, 100, 6000)
+        self.assertEqual(frequency_for_distance(0, 6000), 1500)
+        self.assertEqual(frequency_for_distance(6000, 6000), 1000)
+        buzzer.play_hits([6000, 3000], 10)
+        self.assertIn(('freq', 1250), pwm.calls)
+        buzzer.update(109)
+        self.assertEqual(pwm.calls[-1], ('duty', 32768))
+        buzzer.update(110)
+        self.assertEqual(pwm.calls[-1], ('duty', 0))
 
 
 if __name__ == '__main__':

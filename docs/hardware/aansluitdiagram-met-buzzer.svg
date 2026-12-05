@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1500" height="1450" viewBox="0 0 1500 1450">
+  <title>Aansluitplan met passieve piëzo-buzzer</title>
+  <desc>Het bestaande aansluitplan met daaronder de afzonderlijke buzzerverbinding via de onderste Grove-connector.</desc>
+  <rect width="1500" height="1450" fill="#f2f5f8"/>
+  <image x="0" y="0" width="1500" height="1050" xlink:href="aansluitdiagram.svg"/>
+  <g font-family="Arial,sans-serif" fill="#172638">
+    <rect x="40" y="1050" width="1420" height="365" rx="12" fill="white" stroke="#b1bbc7"/>
+    <text x="65" y="1090" font-size="24" font-weight="bold">Extra: passieve piëzo-buzzer op het breadboard</text>
+    <text x="65" y="1120" font-size="16">Onderste Grove-connector: meet de draden voor IO16 en GND door; draadkleuren zijn niet vastgesteld.</text>
+    <g font-size="18" font-weight="bold">
+      <text x="65" y="1160">T-HMI · onderste Grove</text>
+      <text x="510" y="1160">Weerstand in serie</text>
+      <text x="1020" y="1160">Passieve piëzo</text>
+    </g>
+    <g fill="white" stroke="#9aa8b8" stroke-width="2">
+      <rect x="65" y="1180" width="240" height="49" rx="7"/>
+      <rect x="65" y="1270" width="240" height="49" rx="7"/>
+      <rect x="510" y="1180" width="240" height="49" rx="7"/>
+      <rect x="1020" y="1180" width="240" height="49" rx="7"/>
+      <rect x="1020" y="1270" width="240" height="49" rx="7"/>
+    </g>
+    <g font-size="18"><text x="84" y="1211">IO16</text><text x="84" y="1301">GND</text><text x="530" y="1211">1 kΩ</text><text x="1040" y="1211">buzzer +</text><text x="1040" y="1301">buzzer −</text></g>
+    <path d="M305 1204 H510 M750 1204 H1020" fill="none" stroke="#7c47a1" stroke-width="5"/>
+    <path d="M305 1294 H1020" fill="none" stroke="#25313f" stroke-width="5"/>
+    <text x="65" y="1355" font-size="16">Buzzerpootjes in aparte breadboardrijen; IO15 en VDD3 blijven los. Sluit geen 5 V aan.</text>
+    <text x="65" y="1384" font-size="16" fill="#a52929">Alleen voor een bevestigde passieve piëzo. Bij onbekend of magnetisch type: eerst specificaties controleren.</text>
+  </g>
+</svg>
